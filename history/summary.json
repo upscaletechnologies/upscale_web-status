@@ -1,0 +1,222 @@
+[
+  {
+    "name": "Website",
+    "url": "$SECRET_WEBSITE",
+    "icon": "https://icons.duckduckgo.com/ip3/null.ico",
+    "slug": "website",
+    "status": "down",
+    "uptime": "6.69%",
+    "uptimeDay": "6.69%",
+    "uptimeWeek": "6.69%",
+    "uptimeMonth": "6.69%",
+    "uptimeYear": "6.69%",
+    "time": 0,
+    "timeDay": 0,
+    "timeWeek": 0,
+    "timeMonth": 0,
+    "timeYear": 0,
+    "dailyMinutesDown": {
+      "2026-11-30": 3
+    }
+  },
+  {
+    "name": "Accounts · Sign-in",
+    "url": "$SECRET_ACCOUNTS_WEB",
+    "icon": "https://icons.duckduckgo.com/ip3/null.ico",
+    "slug": "accounts-web",
+    "status": "down",
+    "uptime": "7.75%",
+    "uptimeDay": "7.75%",
+    "uptimeWeek": "7.75%",
+    "uptimeMonth": "7.75%",
+    "uptimeYear": "7.75%",
+    "time": 0,
+    "timeDay": 0,
+    "timeWeek": 0,
+    "timeMonth": 0,
+    "timeYear": 0,
+    "dailyMinutesDown": {
+      "2026-11-30": 2
+    }
+  },
+  {
+    "name": "Accounts · API",
+    "url": "$SECRET_ACCOUNTS_API",
+    "icon": "https://icons.duckduckgo.com/ip3/null.ico",
+    "slug": "accounts-api",
+    "status": "down",
+    "uptime": "8.89%",
+    "uptimeDay": "8.89%",
+    "uptimeWeek": "8.89%",
+    "uptimeMonth": "8.89%",
+    "uptimeYear": "8.89%",
+    "time": 0,
+    "timeDay": 0,
+    "timeWeek": 0,
+    "timeMonth": 0,
+    "timeYear": 0,
+    "dailyMinutesDown": {
+      "2026-11-30": 2
+    }
+  },
+  {
+    "name": "Hub · Web app",
+    "url": "$SECRET_HUB_WEB",
+    "icon": "https://icons.duckduckgo.com/ip3/null.ico",
+    "slug": "hub-web",
+    "status": "down",
+    "uptime": "9.25%",
+    "uptimeDay": "9.25%",
+    "uptimeWeek": "9.25%",
+    "uptimeMonth": "9.25%",
+    "uptimeYear": "9.25%",
+    "time": 0,
+    "timeDay": 0,
+    "timeWeek": 0,
+    "timeMonth": 0,
+    "timeYear": 0,
+    "dailyMinutesDown": {
+      "2026-11-30": 2
+    }
+  },
+  {
+    "name": "Hub · API",
+    "url": "$SECRET_HUB_API",
+    "icon": "https://icons.duckduckgo.com/ip3/null.ico",
+    "slug": "hub-api",
+    "status": "down",
+    "uptime": "11.05%",
+    "uptimeDay": "11.05%",
+    "uptimeWeek": "11.05%",
+    "uptimeMonth": "11.05%",
+    "uptimeYear": "11.05%",
+    "time": 0,
+    "timeDay": 0,
+    "timeWeek": 0,
+    "timeMonth": 0,
+    "timeYear": 0,
+    "dailyMinutesDown": {
+      "2026-11-30": 2
+    }
+  },
+  {
+    "name": "ERP · Web app",
+    "url": "$SECRET_ERP_WEB",
+    "icon": "https://icons.duckduckgo.com/ip3/null.ico",
+    "slug": "erp-web",
+    "status": "down",
+    "uptime": "12.42%",
+    "uptimeDay": "12.42%",
+    "uptimeWeek": "12.42%",
+    "uptimeMonth": "12.42%",
+    "uptimeYear": "12.42%",
+    "time": 0,
+    "timeDay": 0,
+    "timeWeek": 0,
+    "timeMonth": 0,
+    "timeYear": 0,
+    "dailyMinutesDown": {
+      "2026-11-30": 1
+    }
+  },
+  {
+    "name": "ERP · API",
+    "url": "$SECRET_ERP_API",
+    "icon": "https://icons.duckduckgo.com/ip3/null.ico",
+    "slug": "erp-api",
+    "status": "down",
+    "uptime": "15.07%",
+    "uptimeDay": "15.07%",
+    "uptimeWeek": "15.07%",
+    "uptimeMonth": "15.07%",
+    "uptimeYear": "15.07%",
+    "time": 0,
+    "timeDay": 0,
+    "timeWeek": 0,
+    "timeMonth": 0,
+    "timeYear": 0,
+    "dailyMinutesDown": {
+      "2026-11-30": 1
+    }
+  },
+  {
+    "name": "Billing · Web app",
+    "url": "$SECRET_BILLING_WEB",
+    "icon": "https://icons.duckduckgo.com/ip3/null.ico",
+    "slug": "billing-web",
+    "status": "down",
+    "uptime": "17.72%",
+    "uptimeDay": "17.72%",
+    "uptimeWeek": "17.72%",
+    "uptimeMonth": "17.72%",
+    "uptimeYear": "17.72%",
+    "time": 0,
+    "timeDay": 0,
+    "timeWeek": 0,
+    "timeMonth": 0,
+    "timeYear": 0,
+    "dailyMinutesDown": {
+      "2026-11-30": 1
+    }
+  },
+  {
+    "name": "Billing · API",
+    "url": "$SECRET_BILLING_API",
+    "icon": "https://icons.duckduckgo.com/ip3/null.ico",
+    "slug": "billing-api",
+    "status": "down",
+    "uptime": "21.80%",
+    "uptimeDay": "21.80%",
+    "uptimeWeek": "21.80%",
+    "uptimeMonth": "21.80%",
+    "uptimeYear": "21.80%",
+    "time": 0,
+    "timeDay": 0,
+    "timeWeek": 0,
+    "timeMonth": 0,
+    "timeYear": 0,
+    "dailyMinutesDown": {
+      "2026-11-30": 1
+    }
+  },
+  {
+    "name": "Bookings · Web app",
+    "url": "$SECRET_BOOKINGS_WEB",
+    "icon": "https://icons.duckduckgo.com/ip3/null.ico",
+    "slug": "bookings-web",
+    "status": "down",
+    "uptime": "32.79%",
+    "uptimeDay": "32.79%",
+    "uptimeWeek": "32.79%",
+    "uptimeMonth": "32.79%",
+    "uptimeYear": "32.79%",
+    "time": 0,
+    "timeDay": 0,
+    "timeWeek": 0,
+    "timeMonth": 0,
+    "timeYear": 0,
+    "dailyMinutesDown": {
+      "2026-11-30": 0
+    }
+  },
+  {
+    "name": "Bookings · API",
+    "url": "$SECRET_BOOKINGS_API",
+    "icon": "https://icons.duckduckgo.com/ip3/null.ico",
+    "slug": "bookings-api",
+    "status": "down",
+    "uptime": "50.90%",
+    "uptimeDay": "50.90%",
+    "uptimeWeek": "50.90%",
+    "uptimeMonth": "50.90%",
+    "uptimeYear": "50.90%",
+    "time": 0,
+    "timeDay": 0,
+    "timeWeek": 0,
+    "timeMonth": 0,
+    "timeYear": 0,
+    "dailyMinutesDown": {
+      "2026-11-30": 0
+    }
+  }
+]
