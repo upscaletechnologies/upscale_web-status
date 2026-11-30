@@ -1,62 +1,85 @@
-/* Upscale theme for Upptime. Mirrors web-core theme tokens: blue-900 primary, slate surfaces,
-   emerald / yellow / red status, system-ui font, light + dark like the apps. */
+/* Upscale theme for Upptime. Mirrors web-core tokens: blue-900 primary, slate surfaces, emerald / yellow /
+   red status, system-ui font. Light, dark and system modes via [data-theme] (set by upscale-ui.js). */
 :root {
-  --body-background-color: #f8fafc; /* slate-50 */
-  --body-text-color: #334155; /* slate-700 */
-  --card-background-color: #ffffff;
-  --nav-background-color: #ffffff;
-  --nav-border-bottom-color: #e2e8f0; /* slate-200 */
-  --nav-current-border-bottom-color: #1e3a8a; /* blue-900 */
-  --card-border-color: #e2e8f0;
-  --down-border-left-color: #dc2626; /* red-600 */
-  --down-background-color: #fef2f2; /* red-50 */
-  --degraded-border-left-color: #ca8a04; /* yellow-600 */
-  --up-border-left-color: #059669; /* emerald-600 */
+  --u-primary: #1e3a8a; /* blue-900 */
+  --u-primary-fg: #eff6ff;
+  --u-bg: #f8fafc; /* slate-50 */
+  --u-fg: #334155; /* slate-700 */
+  --u-muted: #64748b; /* slate-500 */
+  --u-card: #ffffff;
+  --u-border: #e2e8f0; /* slate-200 */
+  --u-soft: #f1f5f9; /* slate-100 */
+  --u-up: #059669; /* emerald-600 */
+  --u-down: #dc2626; /* red-600 */
+  --u-degraded: #ca8a04; /* yellow-600 */
+  --u-down-bg: #fef2f2;
+
+  --body-background-color: var(--u-bg);
+  --body-text-color: var(--u-fg);
+  --card-background-color: var(--u-card);
+  --nav-background-color: var(--u-card);
+  --nav-border-bottom-color: var(--u-border);
+  --nav-current-border-bottom-color: var(--u-primary);
+  --card-border-color: var(--u-border);
+  --down-border-left-color: var(--u-down);
+  --down-background-color: var(--u-down-bg);
+  --degraded-border-left-color: var(--u-degraded);
+  --up-border-left-color: var(--u-up);
   --tag-color: #ffffff;
-  --tag-up-background-color: #047857; /* emerald-700 */
-  --tag-down-background-color: #b91c1c; /* red-700 */
-  --tag-degraded-background-color: #a16207; /* yellow-700 */
-  --change-background-color: #fef9c3; /* yellow-100 */
-  --error-button-border-color: #1e3a8a;
-  --error-button-background-color: #1e3a8a;
-  --error-button-color: #eff6ff;
-  --submit-button-border-color: #1e3a8a;
-  --submit-button-background-color: #1e3a8a;
-  --submit-button-color: #eff6ff;
-  --link-color: #1e3a8a;
-  --muted-color: #64748b; /* slate-500 */
-  --graph-opacity: 1;
+  --tag-up-background-color: var(--u-up);
+  --tag-down-background-color: var(--u-down);
+  --tag-degraded-background-color: var(--u-degraded);
+  --change-background-color: #fef9c3;
+  --error-button-border-color: var(--u-primary);
+  --error-button-background-color: var(--u-primary);
+  --error-button-color: var(--u-primary-fg);
+  --submit-button-border-color: var(--u-primary);
+  --submit-button-background-color: var(--u-primary);
+  --submit-button-color: var(--u-primary-fg);
+  --graph-opacity: 0.9;
   --graph-filter: none;
+  color-scheme: light;
 }
 
+/* Dark: explicit choice, or system preference when no explicit light choice. */
+:root[data-theme="dark"] {
+  --u-primary: #60a5fa; /* blue-400 */
+  --u-primary-fg: #020617;
+  --u-bg: #000000;
+  --u-fg: #ffffff;
+  --u-muted: #94a3b8; /* slate-400 */
+  --u-card: #0f172a; /* slate-900 */
+  --u-border: #1e293b; /* slate-800 */
+  --u-soft: #1e293b;
+  --u-up: #34d399;
+  --u-down: #f87171;
+  --u-degraded: #facc15;
+  --u-down-bg: #450a0a;
+  --change-background-color: #422006;
+  --tag-color: #020617;
+  --graph-opacity: 0.8;
+  --graph-filter: invert(1) hue-rotate(180deg);
+  color-scheme: dark;
+}
 @media (prefers-color-scheme: dark) {
-  :root {
-    --body-background-color: #000000;
-    --body-text-color: #ffffff;
-    --card-background-color: #0f172a; /* slate-900 */
-    --nav-background-color: #000000;
-    --nav-border-bottom-color: #1e293b; /* slate-800 */
-    --nav-current-border-bottom-color: #60a5fa; /* blue-400 */
-    --card-border-color: #1e293b;
-    --down-border-left-color: #f87171; /* red-400 */
-    --down-background-color: #450a0a; /* red-950 */
-    --degraded-border-left-color: #facc15; /* yellow-400 */
-    --up-border-left-color: #34d399; /* emerald-400 */
-    --tag-color: #052e16;
-    --tag-up-background-color: #34d399;
-    --tag-down-background-color: #f87171;
-    --tag-degraded-background-color: #facc15;
+  :root:not([data-theme="light"]):not([data-theme="dark"]) {
+    --u-primary: #60a5fa;
+    --u-primary-fg: #020617;
+    --u-bg: #000000;
+    --u-fg: #ffffff;
+    --u-muted: #94a3b8;
+    --u-card: #0f172a;
+    --u-border: #1e293b;
+    --u-soft: #1e293b;
+    --u-up: #34d399;
+    --u-down: #f87171;
+    --u-degraded: #facc15;
+    --u-down-bg: #450a0a;
     --change-background-color: #422006;
-    --error-button-border-color: #60a5fa;
-    --error-button-background-color: #60a5fa;
-    --error-button-color: #020617;
-    --submit-button-border-color: #60a5fa;
-    --submit-button-background-color: #60a5fa;
-    --submit-button-color: #020617;
-    --link-color: #60a5fa;
-    --muted-color: #94a3b8; /* slate-400 */
-    --graph-opacity: 0.85;
+    --tag-color: #020617;
+    --graph-opacity: 0.8;
     --graph-filter: invert(1) hue-rotate(180deg);
+    color-scheme: dark;
   }
 }
 
@@ -64,17 +87,205 @@ body {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
-
 a {
-  color: var(--link-color);
+  color: var(--u-primary);
 }
-
-article,
-section > article,
-.card {
-  border-radius: 0.625rem; /* web-core --radius */
+nav a {
+  color: var(--u-fg);
 }
-
-nav img {
+nav .logo img {
   border-radius: 0.5rem;
+}
+main h1,
+main h2 {
+  color: var(--u-fg);
+  font-weight: 600;
+}
+main p,
+footer {
+  color: var(--u-muted);
+}
+
+/* Cards: web-core radius, coloured status edge, status dot in place of the (empty) site icon. */
+article {
+  border-radius: 0.625rem !important;
+  border-left-width: 4px !important;
+  transition: border-color 0.15s, transform 0.15s;
+}
+article:hover {
+  transform: translateY(-1px);
+}
+article h4 img.icon {
+  display: none;
+}
+article h4::before {
+  content: "";
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 999px;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+  background: var(--u-up);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--u-up) 25%, transparent);
+}
+article.down h4::before {
+  background: var(--u-down);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--u-down) 25%, transparent);
+}
+article.degraded h4::before {
+  background: var(--u-degraded);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--u-degraded) 25%, transparent);
+}
+article h4 a {
+  color: var(--u-fg);
+}
+
+/* Product group headings (data attributes set by upscale-ui.js; no DOM inserted into the app). */
+article[data-u-group-start] {
+  position: relative;
+  margin-top: 2.25rem !important;
+}
+article[data-u-group-start]::before {
+  content: attr(data-u-group);
+  position: absolute;
+  top: -1.75rem;
+  left: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--u-muted);
+}
+article[data-u-hidden] {
+  display: none !important;
+}
+
+/* Theme switcher: same shape as web-core's ThemeSwitcher (Light / Dark / System). */
+.u-theme {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  margin: 0 0 0 1rem;
+  border: 1px solid var(--u-border);
+  background: var(--u-soft);
+  border-radius: 0.5rem;
+  vertical-align: middle;
+}
+.u-theme button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--u-muted);
+  font: 500 0.7rem/1 system-ui, sans-serif;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.375rem;
+  cursor: pointer;
+}
+.u-theme button:hover {
+  color: var(--u-fg);
+}
+.u-theme button[aria-pressed="true"] {
+  background: var(--u-primary);
+  color: var(--u-primary-fg);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+}
+.u-theme button:focus-visible,
+.u-chip:focus-visible,
+.u-search input:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--u-primary) 60%, transparent);
+  outline-offset: 1px;
+}
+.u-theme svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+/* Search + quick filters. */
+.u-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0 0 1rem;
+}
+.u-search {
+  position: relative;
+  flex: 1 1 14rem;
+}
+.u-search input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.55rem 2.2rem 0.55rem 2.1rem;
+  border: 1px solid var(--u-border);
+  border-radius: 0.5rem;
+  background: var(--u-card);
+  color: var(--u-fg);
+  font: inherit;
+  font-size: 0.9rem;
+}
+.u-search svg {
+  position: absolute;
+  left: 0.65rem;
+  top: 50%;
+  width: 1rem;
+  height: 1rem;
+  transform: translateY(-50%);
+  color: var(--u-muted);
+}
+.u-search kbd {
+  position: absolute;
+  right: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font: 500 0.7rem/1 ui-monospace, monospace;
+  color: var(--u-muted);
+  border: 1px solid var(--u-border);
+  border-radius: 0.3rem;
+  padding: 0.15rem 0.35rem;
+}
+.u-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.u-chip {
+  border: 1px solid var(--u-border);
+  background: var(--u-card);
+  color: var(--u-fg);
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  font: 500 0.8rem/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+.u-chip[aria-pressed="true"] {
+  background: var(--u-primary);
+  border-color: var(--u-primary);
+  color: var(--u-primary-fg);
+}
+.u-chip .u-count {
+  margin-left: 0.35rem;
+  opacity: 0.75;
+}
+.u-chip.u-issues[data-has="true"]:not([aria-pressed="true"]) {
+  border-color: var(--u-down);
+  color: var(--u-down);
+}
+.u-empty {
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--u-muted);
+  border: 1px dashed var(--u-border);
+  border-radius: 0.625rem;
+}
+
+@media (max-width: 640px) {
+  .u-theme button span {
+    display: none;
+  }
+  .u-search kbd {
+    display: none;
+  }
 }

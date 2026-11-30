@@ -87,6 +87,9 @@ status-website:
   favicon: https://raw.githubusercontent.com/upscaletechnologies/upscale_web-status/master/assets/upscale-favicon.png
   faviconSvg: https://raw.githubusercontent.com/upscaletechnologies/upscale_web-status/master/assets/upscale-logo.svg
   themeUrl: https://status.upscaleerp.com/upscale-theme.css
+  # Theme switcher, product filters and search (absolute URL: a relative one breaks the site export).
+  scripts:
+    - src: https://status.upscaleerp.com/upscale-ui.js
   introTitle: "Upscale system status"
   introMessage: "Live status of the Upscale website and apps. If something looks wrong and it is not listed here, contact support from [upscaleerp.com](https://upscaleerp.com/contact)."
   navbar:
@@ -96,3 +99,6 @@ status-website:
       href: https://upscaleerp.com/help
     - title: upscaleerp.com
       href: https://upscaleerp.com
+
+i18n:
+  footer: "© Upscale Technologies · [upscaleerp.com](https://upscaleerp.com) · [Help center](https://upscaleerp.com/help)"
