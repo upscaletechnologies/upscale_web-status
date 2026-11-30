@@ -176,9 +176,11 @@
     applying = true
     try {
       mountThemeSwitcher()
+      rateLimitPage()
       var bar = mountToolbar()
       if (!bar) return
       renderChips(bar)
+      renderFresh()
       var q = state.q.trim().toLowerCase()
       var prev = null
       var shown = 0
@@ -217,6 +219,89 @@
     }
   }
 
+  // Freshness: "Last checked" line + a non-intrusive "new results" pill (raw data is CDN-cached ~5 min).
+  var DATA = "https://raw.githubusercontent.com/upscaletechnologies/upscale_web-status/master/history/"
+  var loadedAt = null
+  var latest = null
+  function ago(d) {
+    var m = Math.round((Date.now() - d.getTime()) / 60000)
+    return m < 1 ? "just now" : m === 1 ? "1 minute ago" : m < 60 ? m + " minutes ago" : Math.round(m / 60) + " h ago"
+  }
+  function fetchLastChecked() {
+    return fetch(DATA + "website.yml?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) {
+        return r.text()
+      })
+      .then(function (t) {
+        var m = /lastUpdated:\s*(\S+)/.exec(t)
+        return m ? new Date(m[1]) : null
+      })
+      .catch(function () {
+        return null
+      })
+  }
+  function renderFresh() {
+    var bar = document.querySelector(".u-toolbar")
+    if (!bar || !latest) return
+    var el = document.querySelector(".u-fresh")
+    if (!el) {
+      el = document.createElement("div")
+      el.className = "u-fresh"
+      el.innerHTML = '<span class="u-fresh-text"></span> <button type="button" class="u-refresh">Refresh</button>'
+      el.querySelector("button").addEventListener("click", function () {
+        location.reload()
+      })
+      bar.parentNode.insertBefore(el, bar)
+    }
+    var newer = loadedAt && latest > loadedAt
+    el.classList.toggle("u-fresh-new", !!newer)
+    el.querySelector(".u-fresh-text").textContent = newer
+      ? "New results available (checked " + ago(latest) + ")."
+      : "Last checked " + ago(latest) + ". Checks run every 5 minutes."
+  }
+  function pollFresh() {
+    if (document.hidden) return
+    fetchLastChecked().then(function (d) {
+      if (!d) return
+      if (!loadedAt) loadedAt = d
+      latest = d
+      renderFresh()
+    })
+  }
+  pollFresh()
+  setInterval(pollFresh, 60000)
+  setInterval(renderFresh, 20000)
+  document.addEventListener("visibilitychange", pollFresh)
+
+  // Rate-limit page: replace GitHub token instructions with a retry and the current status from raw data.
+  function rateLimitPage() {
+    if (location.pathname.indexOf("rate-limit-exceeded") < 0 || document.querySelector(".u-rl")) return
+    root.classList.add("u-ratelimit")
+    var main = document.querySelector("main")
+    if (!main) return
+    var box = document.createElement("div")
+    box.className = "u-rl"
+    box.innerHTML = '<button type="button" class="u-chip" aria-pressed="true">Try again</button><ul class="u-rl-list"></ul>'
+    box.querySelector("button").addEventListener("click", function () {
+      location.href = "/"
+    })
+    main.appendChild(box)
+    fetch(DATA + "summary.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) {
+        return r.json()
+      })
+      .then(function (sites) {
+        var ul = box.querySelector("ul")
+        sites.forEach(function (s) {
+          var li = document.createElement("li")
+          li.className = "u-rl-" + s.status
+          li.textContent = s.name + ": " + (s.status === "up" ? "Operational" : s.status === "degraded" ? "Degraded" : "Down")
+          ul.appendChild(li)
+        })
+      })
+      .catch(function () {})
+  }
+
   // "/" focuses search, Escape clears it.
   document.addEventListener("keydown", function (e) {
     var input = document.querySelector(".u-search input")
@@ -247,7 +332,7 @@
     new MutationObserver(function (muts) {
       for (var i = 0; i < muts.length; i++) {
         var t = muts[i].target
-        if (t.closest && t.closest(".u-toolbar, .u-theme, .u-empty")) continue
+        if (t.closest && t.closest(".u-toolbar, .u-theme, .u-empty, .u-fresh, .u-rl")) continue
         schedule()
         return
       }

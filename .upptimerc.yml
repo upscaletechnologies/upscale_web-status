@@ -90,6 +90,18 @@ status-website:
   # Theme switcher, product filters and search (absolute URL: a relative one breaks the site export).
   scripts:
     - src: https://status.upscaleerp.com/upscale-ui.js
+  # Cache GitHub API responses per visitor for 5 min (default 2): fewer calls, rate limit far less likely.
+  productionCacheTime: 300000
+  customHeadHtml: >-
+    <meta name="description" content="Live status of the Upscale website and apps: ERP, Billing, Bookings, Hub and Accounts.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Upscale">
+    <meta property="og:title" content="Upscale Status">
+    <meta property="og:description" content="Live status of the Upscale website and apps.">
+    <meta property="og:url" content="https://status.upscaleerp.com/">
+    <meta property="og:image" content="https://status.upscaleerp.com/upscale-og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#1e3a8a">
   introTitle: "Upscale system status"
   introMessage: "Live status of the Upscale website and apps. If something looks wrong and it is not listed here, contact support from [upscaleerp.com](https://upscaleerp.com/contact)."
   navbar:
@@ -101,4 +113,10 @@ status-website:
       href: https://upscaleerp.com
 
 i18n:
+  rateLimitExceededTitle: "Live data is busy"
+  rateLimitExceededIntro: "Many people on your network opened this page recently, so detailed history is paused for a few minutes."
+  rateLimitExceededWhatDoesErrorMean: "Current status"
+  rateLimitExceededErrorMeaning: "The summary below is still live. Try again in a few minutes for full history and incidents."
+  rateLimitExceededErrorHowCanFix: ""
+  rateLimitExceededErrorFix: ""
   footer: "© Upscale Technologies · [upscaleerp.com](https://upscaleerp.com) · [Help center](https://upscaleerp.com/help)"
