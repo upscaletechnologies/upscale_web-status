@@ -106,14 +106,46 @@ footer {
   color: var(--u-muted);
 }
 
-/* Cards: web-core radius, coloured status edge, status dot in place of the (empty) site icon. */
-article {
-  border-radius: 0.625rem !important;
-  border-left-width: 4px !important;
-  transition: border-color 0.15s, transform 0.15s;
+/* Cards: one compact row per service (name | 90-day bars | uptime), stacked into one card per product. */
+section.live-status article {
+  display: grid !important;
+  grid-template-columns: 8.5rem 1fr 4.75rem;
+  grid-template-areas: "name bars pct";
+  align-items: center;
+  column-gap: 1rem;
+  row-gap: 0.45rem;
+  margin: 0 !important;
+  padding: 0.7rem 1rem !important;
+  border: 1px solid var(--u-border) !important;
+  border-radius: 0 !important;
+  background-image: none !important; /* response-time sparkline */
+  transition: background-color 0.15s;
 }
-article:hover {
-  transform: translateY(-1px);
+section.live-status article:hover {
+  background-color: var(--u-soft);
+}
+section.live-status article.down {
+  background-color: var(--u-down-bg);
+}
+section.live-status article:not([data-u-group-end]) {
+  border-bottom-width: 0 !important;
+}
+section.live-status article[data-u-group-start] {
+  border-top-left-radius: 0.625rem !important;
+  border-top-right-radius: 0.625rem !important;
+}
+section.live-status article[data-u-group-end] {
+  border-bottom-left-radius: 0.625rem !important;
+  border-bottom-right-radius: 0.625rem !important;
+}
+article h4 {
+  grid-area: name;
+  margin: 0 !important;
+  font-size: 0.92rem !important;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 article h4 img.icon {
   display: none;
@@ -121,13 +153,13 @@ article h4 img.icon {
 article h4::before {
   content: "";
   display: inline-block;
-  width: 0.6rem;
-  height: 0.6rem;
+  width: 0.55rem;
+  height: 0.55rem;
   border-radius: 999px;
-  margin-right: 0.5rem;
+  margin-right: 0.55rem;
   vertical-align: middle;
   background: var(--u-up);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--u-up) 25%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--u-up) 22%, transparent);
 }
 article.down h4::before {
   background: var(--u-down);
@@ -139,19 +171,80 @@ article.degraded h4::before {
 }
 article h4 a {
   color: var(--u-fg);
+  text-decoration: none;
+}
+/* Uptime %: drop the "Overall uptime:" label, keep the number on the right. */
+section.live-status article > div:nth-of-type(1) {
+  grid-area: pct;
+  margin: 0 !important;
+  font-size: 0 !important;
+  text-align: right;
+}
+section.live-status article > div:nth-of-type(1) .data {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--u-muted);
+  font-variant-numeric: tabular-nums;
+}
+/* Response time is recorded but not shown publicly. */
+section.live-status article > div:nth-of-type(2) {
+  display: none !important;
+}
+section.live-status article .u-bars {
+  grid-area: bars;
+}
+
+/* 90-day uptime bars (built by upscale-ui.js from incident history). */
+.u-bars {
+  display: flex;
+  gap: 2px;
+  height: 1.35rem;
+  min-width: 0;
+}
+.u-bar {
+  flex: 1 1 0;
+  min-width: 2px;
+  border-radius: 2px;
+  background: var(--u-up);
+  opacity: 0.85;
+}
+.u-bar:hover {
+  opacity: 1;
+  transform: scaleY(1.12);
+}
+.u-bar.u-nodata {
+  background: var(--u-border);
+  opacity: 0.7;
+}
+.u-bar.u-minor {
+  background: var(--u-degraded);
+}
+.u-bar.u-major {
+  background: var(--u-down);
+}
+.u-axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.4rem 0 0;
+  padding: 0 calc(1rem + 4.75rem + 1rem) 0 calc(1rem + 8.5rem + 1rem);
+  font-size: 0.7rem;
+  color: var(--u-muted);
+}
+.u-axis-from::before {
+  content: "90 days ago";
 }
 
 /* Product group headings (data attributes set by upscale-ui.js; no DOM inserted into the app). */
-article[data-u-group-start] {
+section.live-status article[data-u-group-start] {
   position: relative;
-  margin-top: 2.25rem !important;
+  margin-top: 2rem !important;
 }
 article[data-u-group-start]::before {
   content: attr(data-u-group);
   position: absolute;
-  top: -1.75rem;
-  left: 0;
-  font-size: 0.75rem;
+  top: -1.5rem;
+  left: 0.1rem;
+  font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -159,6 +252,48 @@ article[data-u-group-start]::before {
 }
 article[data-u-hidden] {
   display: none !important;
+}
+
+@media (max-width: 640px) {
+  section.live-status article {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "name pct" "bars bars";
+  }
+  .u-bars .u-bar:nth-child(-n + 45) {
+    display: none;
+  }
+  .u-axis {
+    order: 0;
+    padding: 0 1rem;
+  }
+  .u-axis-from::before {
+    content: "45 days ago";
+  }
+}
+
+/* Service page: uptime bars instead of the response-time chart. */
+main section:has(canvas),
+main dl dt:nth-of-type(2),
+main dl dd:nth-of-type(2) {
+  display: none !important;
+}
+.u-detail {
+  margin: 1.5rem 0;
+}
+.u-detail h2 {
+  font-size: 1.1rem;
+  margin: 0 0 0.75rem;
+}
+.u-detail .u-bars {
+  height: 2rem;
+}
+.u-detail .u-axis {
+  padding: 0;
+  margin-top: 0.35rem;
+}
+.u-detail-note {
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
 }
 
 /* Theme switcher: same shape as web-core's ThemeSwitcher (Light / Dark / System). */
