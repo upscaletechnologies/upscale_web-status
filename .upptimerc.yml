@@ -86,7 +86,7 @@ status-website:
   logoUrl: https://raw.githubusercontent.com/upscaletechnologies/upscale_web-status/master/assets/upscale-logo.svg
   favicon: https://raw.githubusercontent.com/upscaletechnologies/upscale_web-status/master/assets/upscale-favicon.png
   faviconSvg: https://raw.githubusercontent.com/upscaletechnologies/upscale_web-status/master/assets/upscale-logo.svg
-  themeUrl: /upscale-theme.css
+  themeUrl: https://status.upscaleerp.com/upscale-theme.css
   introTitle: "Upscale system status"
   introMessage: "Live status of the Upscale website and apps. If something looks wrong and it is not listed here, contact support from [upscaleerp.com](https://upscaleerp.com/contact)."
   navbar:
