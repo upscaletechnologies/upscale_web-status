@@ -83,10 +83,10 @@ skipHomepageUpdate: true
 status-website:
   cname: status.upscaleerp.com
   name: Upscale Status
-  logoUrl: https://raw.githubusercontent.com/upscaletechnologies/upscale_web-status/master/assets/logo.svg
-  favicon: https://raw.githubusercontent.com/upscaletechnologies/upscale_web-status/master/assets/favicon.png
-  faviconSvg: https://raw.githubusercontent.com/upscaletechnologies/upscale_web-status/master/assets/logo.svg
-  themeUrl: https://raw.githubusercontent.com/upscaletechnologies/upscale_web-status/master/assets/upscale-theme.css
+  logoUrl: /upscale-logo.svg
+  favicon: /upscale-favicon.png
+  faviconSvg: /upscale-logo.svg
+  themeUrl: /upscale-theme.css
   introTitle: "Upscale system status"
   introMessage: "Live status of the Upscale website and apps. If something looks wrong and it is not listed here, contact support from [upscaleerp.com](https://upscaleerp.com/contact)."
   navbar:
