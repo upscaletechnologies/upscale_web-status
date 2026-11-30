@@ -1,5 +1,5 @@
 // Upscale status page enhancements: theme switcher (Light / Dark / System, like the apps), product group
-// headings, search and quick filters. Works on top of Upptime's rendered page without touching its data.
+// headings, search, quick filters and 90-day uptime bars. Works on top of Upptime's rendered page without touching its data.
 ;(function () {
   var KEY = "upscale-status-theme"
   var root = document.documentElement
@@ -77,9 +77,19 @@
   function articles() {
     return Array.prototype.slice.call(document.querySelectorAll("section.live-status article"))
   }
+  // Full name is kept in data-u-name; the row shows only the part after the product (heading says the product).
   function nameOf(a) {
     var link = a.querySelector("h4 a")
-    return link ? link.textContent.trim() : ""
+    if (!link) return ""
+    var full = link.getAttribute("data-u-name")
+    if (!full) {
+      full = link.textContent.trim()
+      link.setAttribute("data-u-name", full)
+      link.setAttribute("title", full)
+      var parts = full.split(" · ")
+      if (parts.length > 1) link.textContent = parts.slice(1).join(" · ")
+    }
+    return full
   }
   function isIssue(a) {
     return a.classList.contains("down") || a.classList.contains("degraded")
@@ -177,12 +187,15 @@
     try {
       mountThemeSwitcher()
       rateLimitPage()
+      if (detailSlug()) renderBars()
       var bar = mountToolbar()
       if (!bar) return
+      renderBars()
       renderChips(bar)
       renderFresh()
       var q = state.q.trim().toLowerCase()
       var prev = null
+      var last = null
       var shown = 0
       articles().forEach(function (a) {
         var name = nameOf(a)
@@ -195,21 +208,28 @@
           a.removeAttribute("data-u-hidden")
           shown++
           a.setAttribute("data-u-group", g)
-          if (g !== prev) a.setAttribute("data-u-group-start", "")
-          else a.removeAttribute("data-u-group-start")
+          if (g !== prev) {
+            a.setAttribute("data-u-group-start", "")
+            if (last) last.setAttribute("data-u-group-end", "")
+          } else a.removeAttribute("data-u-group-start")
+          a.removeAttribute("data-u-group-end")
           prev = g
+          last = a
         } else {
           a.setAttribute("data-u-hidden", "")
           a.removeAttribute("data-u-group-start")
+          a.removeAttribute("data-u-group-end")
         }
       })
+      if (last) last.setAttribute("data-u-group-end", "")
       var empty = document.querySelector(".u-empty")
       var section = document.querySelector("section.live-status")
       if (!shown) {
         if (!empty) {
           empty = document.createElement("div")
           empty.className = "u-empty"
-          section.parentNode.insertBefore(empty, section.nextSibling)
+          var axis = document.querySelector("section.live-status + .u-axis")
+          section.parentNode.insertBefore(empty, (axis || section).nextSibling)
         }
         empty.textContent = state.issues ? "No current issues. Everything matching your filter is up." : "No services match your search."
       } else if (empty) empty.remove()
@@ -286,6 +306,152 @@
   setInterval(renderFresh, 20000)
   document.addEventListener("visibilitychange", pollFresh)
 
+
+  // Uptime bars: one bar per day for the last 90 days, built from incident issues (labels: status + slug).
+  // Response time stays recorded in the repo data but is not shown publicly.
+  var DAYS = 90
+  var START = Date.UTC(2026, 10, 30) // monitoring started 30 Nov 2026; earlier days show "No data"
+  var ISSUES = "https://api.github.com/repos/upscaletechnologies/upscale_web-status/issues?state=all&labels=status&per_page=100"
+  var ICACHE = "upscale-status-incidents"
+  var incidents = null
+  function fetchIncidents() {
+    try {
+      var c = JSON.parse(localStorage.getItem(ICACHE) || "null")
+      if (c && Date.now() - c.at < 300000) return Promise.resolve(c.v)
+    } catch (e) {}
+    return fetch(ISSUES, { headers: { Accept: "application/vnd.github+json" } })
+      .then(function (r) {
+        return r.ok ? r.json() : null
+      })
+      .then(function (list) {
+        if (!list) return null
+        var v = list.map(function (i) {
+          return {
+            labels: i.labels.map(function (l) {
+              return l.name
+            }),
+            from: Date.parse(i.created_at),
+            to: i.closed_at ? Date.parse(i.closed_at) : null,
+          }
+        })
+        try {
+          localStorage.setItem(ICACHE, JSON.stringify({ at: Date.now(), v: v }))
+        } catch (e) {}
+        return v
+      })
+      .catch(function () {
+        return null
+      })
+  }
+  function slugFromHref(href) {
+    var m = /history\/([^/?#]+)/.exec(href || "")
+    return m ? m[1] : null
+  }
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+  function dayLabel(t) {
+    var d = new Date(t)
+    return d.getUTCDate() + " " + MONTHS[d.getUTCMonth()] + " " + d.getUTCFullYear()
+  }
+  function fmtMin(m) {
+    return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + (m % 60) + " min"
+  }
+  // Minutes of downtime per UTC day for one service, oldest first.
+  function daysFor(slugName) {
+    var today = new Date()
+    var end = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()) + 86400000
+    var out = []
+    for (var i = DAYS - 1; i >= 0; i--) {
+      var ds = end - (i + 1) * 86400000
+      var de = ds + 86400000
+      var mins = 0
+      ;(incidents || []).forEach(function (inc) {
+        if (inc.labels.indexOf(slugName) < 0) return
+        var a = Math.max(inc.from, ds)
+        var b = Math.min(inc.to || Date.now(), de)
+        if (b > a) mins += Math.round((b - a) / 60000)
+      })
+      out.push({ t: ds, mins: Math.min(mins, 1440), noData: de <= START })
+    }
+    return out
+  }
+  function barsHtml(days) {
+    return days
+      .map(function (d) {
+        var cls = d.noData ? "nodata" : d.mins === 0 ? "ok" : d.mins < 60 ? "minor" : "major"
+        var tip = dayLabel(d.t) + ": " + (d.noData ? "Before monitoring started" : d.mins === 0 ? "No downtime" : fmtMin(d.mins) + " of downtime")
+        return '<i class="u-bar u-' + cls + '" title="' + tip + '" aria-label="' + tip + '"></i>'
+      })
+      .join("")
+  }
+  function renderBars() {
+    if (!incidents) return
+    articles().forEach(function (a) {
+      var link = a.querySelector("h4 a")
+      var s = link && slugFromHref(link.getAttribute("href"))
+      if (!s) return
+      var el = a.querySelector(".u-bars")
+      if (!el) {
+        el = document.createElement("div")
+        el.className = "u-bars"
+        a.appendChild(el)
+      }
+      var html = barsHtml(daysFor(s))
+      if (el.dataset.sig !== html.length + ":" + html.slice(-400)) {
+        el.innerHTML = html
+        el.dataset.sig = html.length + ":" + html.slice(-400)
+      }
+    })
+    // Axis sits right under the list.
+    var section = document.querySelector("section.live-status")
+    if (section) {
+      var ax = document.querySelector(".u-axis:not(.u-detail .u-axis)")
+      if (!ax) {
+        ax = document.createElement("div")
+        ax.className = "u-axis"
+        ax.innerHTML = '<span class="u-axis-from"></span><span>Today</span>'
+      }
+      if (section.nextElementSibling !== ax) section.parentNode.insertBefore(ax, section.nextSibling)
+    }
+    var detail = detailSlug()
+    if (detail) renderDetail(detail)
+  }
+  // Service page (/history/<slug>): uptime bars and incident count instead of the response-time chart.
+  function detailSlug() {
+    return /^\/history\/[^/]+\/?$/.test(location.pathname) ? location.pathname.split("/")[2] : null
+  }
+  function renderDetail(s) {
+    var main = document.querySelector("main")
+    var first = main && main.querySelector("section")
+    if (!first) return
+    var box = main.querySelector(".u-detail")
+    if (!box) {
+      box = document.createElement("section")
+      box.className = "u-detail"
+      box.innerHTML =
+        '<h2>Uptime, last 90 days</h2><div class="u-bars"></div><div class="u-axis"><span class="u-axis-from"></span><span>Today</span></div><p class="u-detail-note"></p>'
+      first.parentNode.insertBefore(box, first.nextSibling)
+    }
+    var days = daysFor(s)
+    var html = barsHtml(days)
+    var bars = box.querySelector(".u-bars")
+    if (bars.innerHTML.length !== html.length) bars.innerHTML = html
+    var count = (incidents || []).filter(function (i) {
+      return i.labels.indexOf(s) >= 0 && (i.to || Date.now()) > Date.now() - DAYS * 86400000
+    }).length
+    box.querySelector(".u-detail-note").textContent =
+      count === 0 ? "No incidents in the last 90 days." : count === 1 ? "1 incident in the last 90 days, listed below." : count + " incidents in the last 90 days, listed below."
+  }
+  function loadIncidents() {
+    if (document.hidden) return
+    fetchIncidents().then(function (v) {
+      if (!v) return
+      incidents = v
+      renderBars()
+    })
+  }
+  loadIncidents()
+  setInterval(loadIncidents, 300000)
+
   // Rate-limit page: replace GitHub token instructions with a retry and the current status from raw data.
   function rateLimitPage() {
     if (location.pathname.indexOf("rate-limit-exceeded") < 0 || document.querySelector(".u-rl")) return
@@ -345,7 +511,7 @@
     new MutationObserver(function (muts) {
       for (var i = 0; i < muts.length; i++) {
         var t = muts[i].target
-        if (t.closest && t.closest(".u-toolbar, .u-theme, .u-empty, .u-fresh, .u-rl")) continue
+        if (t.closest && t.closest(".u-toolbar, .u-theme, .u-empty, .u-fresh, .u-rl, .u-bars, .u-axis, .u-detail")) continue
         schedule()
         return
       }
