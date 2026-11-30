@@ -1,0 +1,80 @@
+/* Upscale theme for Upptime. Mirrors web-core theme tokens: blue-900 primary, slate surfaces,
+   emerald / yellow / red status, system-ui font, light + dark like the apps. */
+:root {
+  --body-background-color: #f8fafc; /* slate-50 */
+  --body-text-color: #334155; /* slate-700 */
+  --card-background-color: #ffffff;
+  --nav-background-color: #ffffff;
+  --nav-border-bottom-color: #e2e8f0; /* slate-200 */
+  --nav-current-border-bottom-color: #1e3a8a; /* blue-900 */
+  --card-border-color: #e2e8f0;
+  --down-border-left-color: #dc2626; /* red-600 */
+  --down-background-color: #fef2f2; /* red-50 */
+  --degraded-border-left-color: #ca8a04; /* yellow-600 */
+  --up-border-left-color: #059669; /* emerald-600 */
+  --tag-color: #ffffff;
+  --tag-up-background-color: #047857; /* emerald-700 */
+  --tag-down-background-color: #b91c1c; /* red-700 */
+  --tag-degraded-background-color: #a16207; /* yellow-700 */
+  --change-background-color: #fef9c3; /* yellow-100 */
+  --error-button-border-color: #1e3a8a;
+  --error-button-background-color: #1e3a8a;
+  --error-button-color: #eff6ff;
+  --submit-button-border-color: #1e3a8a;
+  --submit-button-background-color: #1e3a8a;
+  --submit-button-color: #eff6ff;
+  --link-color: #1e3a8a;
+  --muted-color: #64748b; /* slate-500 */
+  --graph-opacity: 1;
+  --graph-filter: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --body-background-color: #000000;
+    --body-text-color: #ffffff;
+    --card-background-color: #0f172a; /* slate-900 */
+    --nav-background-color: #000000;
+    --nav-border-bottom-color: #1e293b; /* slate-800 */
+    --nav-current-border-bottom-color: #60a5fa; /* blue-400 */
+    --card-border-color: #1e293b;
+    --down-border-left-color: #f87171; /* red-400 */
+    --down-background-color: #450a0a; /* red-950 */
+    --degraded-border-left-color: #facc15; /* yellow-400 */
+    --up-border-left-color: #34d399; /* emerald-400 */
+    --tag-color: #052e16;
+    --tag-up-background-color: #34d399;
+    --tag-down-background-color: #f87171;
+    --tag-degraded-background-color: #facc15;
+    --change-background-color: #422006;
+    --error-button-border-color: #60a5fa;
+    --error-button-background-color: #60a5fa;
+    --error-button-color: #020617;
+    --submit-button-border-color: #60a5fa;
+    --submit-button-background-color: #60a5fa;
+    --submit-button-color: #020617;
+    --link-color: #60a5fa;
+    --muted-color: #94a3b8; /* slate-400 */
+    --graph-opacity: 0.85;
+    --graph-filter: invert(1) hue-rotate(180deg);
+  }
+}
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--link-color);
+}
+
+article,
+section > article,
+.card {
+  border-radius: 0.625rem; /* web-core --radius */
+}
+
+nav img {
+  border-radius: 0.5rem;
+}
