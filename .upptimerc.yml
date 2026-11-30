@@ -71,6 +71,17 @@ sites:
     expectedStatusCodes: [200]
     maxResponseTime: 5000
 
+  - name: Reach · Web app
+    slug: reach-web
+    url: $SECRET_REACH_WEB
+    expectedStatusCodes: [200]
+    maxResponseTime: 8000
+  - name: Reach · API
+    slug: reach-api
+    url: $SECRET_REACH_API
+    expectedStatusCodes: [200]
+    maxResponseTime: 5000
+
 # Incidents are assigned here so GitHub notifies you (filled in once the owner's GitHub login is known).
 assignees:
   - benmwendwa
