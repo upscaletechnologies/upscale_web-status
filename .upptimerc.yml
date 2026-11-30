@@ -1,0 +1,98 @@
+# Upscale public status page. Every URL and header value is a repository secret ($SECRET_*):
+# never put a real address in this file (the leak-guard workflow fails if one appears).
+owner: upscaletechnologies
+repo: upscale_web-status
+
+# Shared check settings, repeated per site below.
+#   expectedStatusCodes: only 200 counts as up (API /health returns 503 when its database is down)
+#   maxResponseTime: slower than this shows as degraded
+sites:
+  - name: Website
+    slug: website
+    url: $SECRET_WEBSITE
+    expectedStatusCodes: [200]
+    maxResponseTime: 8000
+    __dangerous__body_down_if_text_missing: "Upscale"
+    headers:
+      - "X-Status-Check: $SECRET_STATUS_HEADER"
+
+  - name: Accounts · Sign-in
+    slug: accounts-web
+    url: $SECRET_ACCOUNTS_WEB
+    expectedStatusCodes: [200]
+    maxResponseTime: 8000
+  - name: Accounts · API
+    slug: accounts-api
+    url: $SECRET_ACCOUNTS_API
+    expectedStatusCodes: [200]
+    maxResponseTime: 5000
+
+  - name: Hub · Web app
+    slug: hub-web
+    url: $SECRET_HUB_WEB
+    expectedStatusCodes: [200]
+    maxResponseTime: 8000
+  - name: Hub · API
+    slug: hub-api
+    url: $SECRET_HUB_API
+    expectedStatusCodes: [200]
+    maxResponseTime: 5000
+
+  - name: ERP · Web app
+    slug: erp-web
+    url: $SECRET_ERP_WEB
+    expectedStatusCodes: [200]
+    maxResponseTime: 8000
+  - name: ERP · API
+    slug: erp-api
+    url: $SECRET_ERP_API
+    expectedStatusCodes: [200]
+    maxResponseTime: 5000
+
+  - name: Billing · Web app
+    slug: billing-web
+    url: $SECRET_BILLING_WEB
+    expectedStatusCodes: [200]
+    maxResponseTime: 8000
+  - name: Billing · API
+    slug: billing-api
+    url: $SECRET_BILLING_API
+    expectedStatusCodes: [200]
+    maxResponseTime: 5000
+
+  - name: Bookings · Web app
+    slug: bookings-web
+    url: $SECRET_BOOKINGS_WEB
+    expectedStatusCodes: [200]
+    maxResponseTime: 8000
+  - name: Bookings · API
+    slug: bookings-api
+    url: $SECRET_BOOKINGS_API
+    expectedStatusCodes: [200]
+    maxResponseTime: 5000
+
+# Incidents are assigned here so GitHub notifies you (filled in once the owner's GitHub login is known).
+assignees:
+  - benmwendwa
+
+# Keep the repo's About box generic.
+skipDescriptionUpdate: true
+skipTopicsUpdate: true
+skipHomepageUpdate: true
+
+status-website:
+  cname: status.upscaleerp.com
+  name: Upscale Status
+  logoUrl: https://raw.githubusercontent.com/upscaletechnologies/upscale_web-status/master/assets/logo.svg
+  favicon: https://raw.githubusercontent.com/upscaletechnologies/upscale_web-status/master/assets/favicon.png
+  faviconSvg: https://raw.githubusercontent.com/upscaletechnologies/upscale_web-status/master/assets/logo.svg
+  themeUrl: https://raw.githubusercontent.com/upscaletechnologies/upscale_web-status/master/assets/upscale-theme.css
+  introTitle: "Upscale system status"
+  introMessage: "Live status of the Upscale website and apps. If something looks wrong and it is not listed here, contact support from [upscaleerp.com](https://upscaleerp.com/contact)."
+  navbar:
+    - title: Status
+      href: /
+    - title: Help center
+      href: https://upscaleerp.com/help
+    - title: upscaleerp.com
+      href: https://upscaleerp.com

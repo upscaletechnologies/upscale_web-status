@@ -1,0 +1,40 @@
+# Fails (and GitHub emails the owner) if a real service address or stack detail lands in the repo or
+# the published site. Addresses must only ever exist as repository secrets.
+name: Leak guard
+on:
+  push:
+    branches: [master]
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: main
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: gh-pages
+          path: site
+      - name: Scan for addresses and stack details
+        env:
+          LEAK_PATTERNS: ${{ secrets.LEAK_PATTERNS }}
+        run: |
+          set -u
+          LEAK_PATTERNS="${LEAK_PATTERNS:-a^}" # unset secret must not match everything
+          dirs="main"; [ -d site ] && dirs="main site"
+          found=0
+          # Any upscaleerp.com host except the public ones.
+          hosts=$(grep -rhoIE '[a-z0-9.-]+\.upscaleerp\.com' --exclude-dir=.git --exclude=leak-guard.yml $dirs | sort -u | grep -vxE '(status\.)?upscaleerp\.com' || true)
+          # Stack words come from the LEAK_PATTERNS secret (a public list would itself reveal the stack); plus raw IPv4.
+          stack=$(grep -rhoIiE "${LEAK_PATTERNS}|([0-9]{1,3}\.){3}[0-9]{1,3}" --exclude-dir=.git --exclude=leak-guard.yml $dirs | sort -u | grep -vE '^(0|127)\.' || true)
+          # Logs are public: report counts and files only, never the matched values.
+          if [ -n "$hosts" ]; then echo "::error::$(echo "$hosts" | wc -l) private hostname(s) found in:"; for f in $(grep -rlIE '[a-z0-9.-]+\.upscaleerp\.com' --exclude-dir=.git --exclude=leak-guard.yml $dirs); do grep -ohE '[a-z0-9.-]+\.upscaleerp\.com' "$f" | grep -qvxE '(status\.)?upscaleerp\.com' && echo "  $f"; done; found=1; fi
+          if [ -n "$stack" ]; then echo "::error::$(echo "$stack" | wc -l) stack detail(s) found in:"; grep -rlIiE "${LEAK_PATTERNS}|([0-9]{1,3}\.){3}[0-9]{1,3}" --exclude-dir=.git --exclude=leak-guard.yml $dirs; found=1; fi
+          [ "$found" = 0 ] && echo "Clean: no private hostnames or stack details."
+          exit $found
