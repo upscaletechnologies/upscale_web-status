@@ -1,6 +1,91 @@
 // Upscale status page enhancements: theme switcher (Light / Dark / System, like the apps), product group
 // headings, search, quick filters and 90-day uptime bars. Works on top of Upptime's rendered page without touching its data.
 ;(function () {
+  // GitHub API guard: unauthenticated visitors get 60 calls/hour per network. Cache every call to this repo
+  // for 5 min, share in-flight calls, stop calling while rate limited, and serve the last saved copy instead
+  // of failing (which would send visitors to the rate-limit page).
+  var API = "https://api.github.com/repos/upscaletechnologies/upscale_web-status/"
+  var TTL = 300000
+  var PREFIX = "upscale-gh:"
+  var LIMIT_KEY = "upscale-gh-limited-until"
+  var native = window.fetch.bind(window)
+  var inflight = {}
+  function read(url) {
+    try {
+      return JSON.parse(localStorage.getItem(PREFIX + url) || "null")
+    } catch (e) {
+      return null
+    }
+  }
+  function write(url, body) {
+    try {
+      localStorage.setItem(PREFIX + url, JSON.stringify({ at: Date.now(), body: body }))
+    } catch (e) {}
+  }
+  function respond(body) {
+    return new Response(body, { status: 200, headers: { "Content-Type": "application/json" } })
+  }
+  // Nothing saved and GitHub refused: an empty incident list keeps the normal page up (cards still show live
+  // status from summary.json); anything else fails as before.
+  function fallback(url) {
+    if (/\/issues\?/.test(url)) {
+      window.__upscaleLimited = true
+      return new Response("[]", { status: 200, headers: { "Content-Type": "application/json", "X-Upscale-Empty": "1" } })
+    }
+    return new Response('{"message":"API rate limit exceeded"}', { status: 403 })
+  }
+  function limitedUntil() {
+    try {
+      return Number(localStorage.getItem(LIMIT_KEY) || 0)
+    } catch (e) {
+      return 0
+    }
+  }
+  window.fetch = function (input, init) {
+    var url = typeof input === "string" ? input : input && input.url
+    var method = ((init && init.method) || (input && input.method) || "GET").toUpperCase()
+    if (!url || url.indexOf(API) !== 0 || method !== "GET") return native(input, init)
+    var cached = read(url)
+    if (cached && Date.now() - cached.at < TTL) return Promise.resolve(respond(cached.body))
+    if (Date.now() < limitedUntil()) {
+      return Promise.resolve(cached ? respond(cached.body) : fallback(url))
+    }
+    if (inflight[url]) {
+      return inflight[url].then(function (b) {
+        return b === null ? fallback(url) : respond(b)
+      })
+    }
+    var p = native(input, init).then(
+      function (res) {
+        if (res.ok) {
+          return res.text().then(function (body) {
+            write(url, body)
+            return body
+          })
+        }
+        if (res.status === 403 || res.status === 429) {
+          var reset = Number(res.headers.get("x-ratelimit-reset") || 0) * 1000
+          try {
+            localStorage.setItem(LIMIT_KEY, String(reset > Date.now() ? reset : Date.now() + 600000))
+          } catch (e) {}
+        }
+        return cached ? cached.body : null
+      },
+      function () {
+        return cached ? cached.body : null
+      }
+    )
+    inflight[url] = p
+    p.then(function () {
+      delete inflight[url]
+    })
+    return p.then(function (b) {
+      return b === null ? fallback(url) : respond(b)
+    })
+  }
+})()
+
+;(function () {
   var KEY = "upscale-status-theme"
   var root = document.documentElement
 
@@ -193,6 +278,7 @@
       renderBars()
       renderChips(bar)
       renderFresh()
+      renderLimited()
       var q = state.q.trim().toLowerCase()
       var prev = null
       var last = null
@@ -292,6 +378,27 @@
       ? "Newer check results are available."
       : "Last check " + ago(latest) + ". Checks run about every 5 minutes."
   }
+  // While GitHub's hourly limit is used up, say when incident details and uptime bars return.
+  function renderLimited() {
+    var until = 0
+    try {
+      until = Number(localStorage.getItem("upscale-gh-limited-until") || 0)
+    } catch (e) {}
+    var note = document.querySelector(".u-limited")
+    if (until <= Date.now()) {
+      if (note) note.remove()
+      return
+    }
+    var bar = document.querySelector(".u-toolbar")
+    if (!bar) return
+    if (!note) {
+      note = document.createElement("div")
+      note.className = "u-limited"
+    }
+    if (note.nextElementSibling !== bar) bar.parentNode.insertBefore(note, bar)
+    var when = new Date(until).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    note.textContent = "Incident details and uptime history are paused on your network until " + when + ". The status of each service below is still live."
+  }
   function pollFresh() {
     if (document.hidden) return
     fetchLastChecked().then(function (d) {
@@ -303,7 +410,10 @@
   }
   pollFresh()
   setInterval(pollFresh, 60000)
-  setInterval(renderFresh, 20000)
+  setInterval(function () {
+    renderFresh()
+    renderLimited()
+  }, 20000)
   document.addEventListener("visibilitychange", pollFresh)
 
 
@@ -321,7 +431,7 @@
     } catch (e) {}
     return fetch(ISSUES, { headers: { Accept: "application/vnd.github+json" } })
       .then(function (r) {
-        return r.ok ? r.json() : null
+        return r.ok && !r.headers.get("X-Upscale-Empty") ? r.json() : null
       })
       .then(function (list) {
         if (!list) return null
@@ -460,7 +570,16 @@
     if (!main) return
     var box = document.createElement("div")
     box.className = "u-rl"
-    box.innerHTML = '<button type="button" class="u-chip" aria-pressed="true">Try again</button><ul class="u-rl-list"></ul>'
+    var until = 0
+    try {
+      until = Number(localStorage.getItem("upscale-gh-limited-until") || 0)
+    } catch (e) {}
+    var when = until > Date.now() ? new Date(until).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : null
+    box.innerHTML = '<p class="u-rl-when"></p><button type="button" class="u-chip" aria-pressed="true">Try again</button><ul class="u-rl-list"></ul>'
+    box.querySelector(".u-rl-when").textContent = when
+      ? "Full details are back by " + when + ". The current status of each service is below."
+      : "The current status of each service is below."
+
     box.querySelector("button").addEventListener("click", function () {
       location.href = "/"
     })
@@ -511,7 +630,7 @@
     new MutationObserver(function (muts) {
       for (var i = 0; i < muts.length; i++) {
         var t = muts[i].target
-        if (t.closest && t.closest(".u-toolbar, .u-theme, .u-empty, .u-fresh, .u-rl, .u-bars, .u-axis, .u-detail")) continue
+        if (t.closest && t.closest(".u-toolbar, .u-theme, .u-empty, .u-fresh, .u-rl, .u-bars, .u-axis, .u-detail, .u-limited")) continue
         schedule()
         return
       }
