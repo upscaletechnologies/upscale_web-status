@@ -227,14 +227,27 @@
     var m = Math.round((Date.now() - d.getTime()) / 60000)
     return m < 1 ? "just now" : m === 1 ? "1 minute ago" : m < 60 ? m + " minutes ago" : Math.round(m / 60) + " h ago"
   }
+  // Last completed check = latest successful Uptime CI run (Upptime only rewrites data files on status change).
+  // Cached 5 min per visitor so this adds at most ~12 GitHub API calls an hour.
+  var RUNS = "https://api.github.com/repos/upscaletechnologies/upscale_web-status/actions/workflows/uptime.yml/runs?status=success&per_page=1"
+  var CACHE = "upscale-status-lastcheck"
   function fetchLastChecked() {
-    return fetch(DATA + "website.yml?t=" + Date.now(), { cache: "no-store" })
+    try {
+      var c = JSON.parse(localStorage.getItem(CACHE) || "null")
+      if (c && Date.now() - c.at < 300000) return Promise.resolve(new Date(c.v))
+    } catch (e) {}
+    return fetch(RUNS, { headers: { Accept: "application/vnd.github+json" } })
       .then(function (r) {
-        return r.text()
+        return r.ok ? r.json() : null
       })
-      .then(function (t) {
-        var m = /lastUpdated:\s*(\S+)/.exec(t)
-        return m ? new Date(m[1]) : null
+      .then(function (j) {
+        var run = j && j.workflow_runs && j.workflow_runs[0]
+        if (!run) return null
+        var v = run.updated_at
+        try {
+          localStorage.setItem(CACHE, JSON.stringify({ at: Date.now(), v: v }))
+        } catch (e) {}
+        return new Date(v)
       })
       .catch(function () {
         return null
@@ -256,8 +269,8 @@
     var newer = loadedAt && latest > loadedAt
     el.classList.toggle("u-fresh-new", !!newer)
     el.querySelector(".u-fresh-text").textContent = newer
-      ? "New results available (checked " + ago(latest) + ")."
-      : "Last checked " + ago(latest) + ". Checks run every 5 minutes."
+      ? "Newer check results are available."
+      : "Last check " + ago(latest) + ". Checks run about every 5 minutes."
   }
   function pollFresh() {
     if (document.hidden) return
