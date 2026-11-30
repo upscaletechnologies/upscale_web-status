@@ -6,4 +6,5 @@ jobs:
     steps:
       - env:
           URL: ${{ secrets.NOTIFICATION_SLACK_WEBHOOK_URL }}
-        run: curl -sf -X POST -H 'Content-type: application/json' --data '{"text":"Test: Upscale Status alerts are connected. You will get a message here when a service goes down or recovers."}' "$URL" >/dev/null && echo sent
+        run: |
+          curl -sf -X POST -H "Content-type: application/json" --data '{"text":"Test: Upscale Status alerts are connected. You will get a message here when a service goes down or recovers."}' "$URL" >/dev/null && echo sent
