@@ -86,10 +86,10 @@ status-website:
   logoUrl: https://raw.githubusercontent.com/upscaletechnologies/upscale_web-status/master/assets/upscale-logo.svg
   favicon: https://raw.githubusercontent.com/upscaletechnologies/upscale_web-status/master/assets/upscale-favicon.png
   faviconSvg: https://raw.githubusercontent.com/upscaletechnologies/upscale_web-status/master/assets/upscale-logo.svg
-  themeUrl: https://status.upscaleerp.com/upscale-theme.css
+  themeUrl: https://status.upscaleerp.com/upscale-theme.css?v=2
   # Theme switcher, product filters and search (absolute URL: a relative one breaks the site export).
   scripts:
-    - src: https://status.upscaleerp.com/upscale-ui.js
+    - src: https://status.upscaleerp.com/upscale-ui.js?v=2
   # Cache GitHub API responses per visitor for 5 min (default 2): fewer calls, rate limit far less likely.
   productionCacheTime: 300000
   customHeadHtml: >-
