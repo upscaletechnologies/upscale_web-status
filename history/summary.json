@@ -112,19 +112,19 @@
     "url": "$SECRET_ERP_API",
     "icon": "https://icons.duckduckgo.com/ip3/null.ico",
     "slug": "erp-api",
-    "status": "degraded",
-    "uptime": "100.00%",
-    "uptimeDay": "99.99%",
-    "uptimeWeek": "100.00%",
-    "uptimeMonth": "100.00%",
-    "uptimeYear": "100.00%",
-    "time": 3177,
-    "timeDay": 21166,
-    "timeWeek": 8506,
-    "timeMonth": 3177,
-    "timeYear": 3177,
+    "status": "up",
+    "uptime": "99.99%",
+    "uptimeDay": "99.76%",
+    "uptimeWeek": "99.97%",
+    "uptimeMonth": "99.99%",
+    "uptimeYear": "99.99%",
+    "time": 3087,
+    "timeDay": 14210,
+    "timeWeek": 7760,
+    "timeMonth": 3087,
+    "timeYear": 3087,
     "dailyMinutesDown": {
-      "2026-12-21": 0
+      "2026-12-21": 4
     }
   },
   {
