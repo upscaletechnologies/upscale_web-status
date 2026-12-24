@@ -58,19 +58,19 @@
     "url": "$SECRET_HUB_WEB",
     "icon": "https://icons.duckduckgo.com/ip3/null.ico",
     "slug": "hub-web",
-    "status": "down",
-    "uptime": "100.00%",
-    "uptimeDay": "99.98%",
-    "uptimeWeek": "100.00%",
-    "uptimeMonth": "100.00%",
-    "uptimeYear": "100.00%",
-    "time": 144,
-    "timeDay": 116,
-    "timeWeek": 109,
-    "timeMonth": 144,
-    "timeYear": 144,
+    "status": "up",
+    "uptime": "99.99%",
+    "uptimeDay": "99.68%",
+    "uptimeWeek": "99.95%",
+    "uptimeMonth": "99.99%",
+    "uptimeYear": "99.99%",
+    "time": 141,
+    "timeDay": 83,
+    "timeWeek": 102,
+    "timeMonth": 141,
+    "timeYear": 141,
     "dailyMinutesDown": {
-      "2026-12-24": 0
+      "2026-12-24": 5
     }
   },
   {
